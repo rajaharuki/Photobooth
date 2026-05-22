@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moments of Syifa</title>
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,900&family=Courier+Prime:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;700;800&family=UnifrakturMaguntia&family=Special+Elite&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================================
+           SHARED BASE
+        ============================================================ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --pink:       #ff85c0;
+            --pink-light: #fff0f6;
+            --pink-soft:  #ffe4f2;
+            --ink:        #1a1a1a;
+            --paper-ink:  #1a1410;
+            --paper-bg:   #f4efe3;
+            --paper-red:  #8b1a1a;
+            --paper-gold: #c9a96e;
+        }
+
+        #flash {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background:#fff; opacity:0; pointer-events:none; z-index:999;
+            transition: opacity 0.08s;
+        }
+
+        /* ============================================================
+           THEME TOGGLE BUTTON (always on top)
+        ============================================================ */
+        #themeToggleWrap {
+            width: 100%; max-width: 1200px;
+            display: flex; justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        #themeToggleBtn {
+            padding: 10px 22px;
+            font-weight: 800; font-size: 0.82rem;
+            letter-spacing: 1px; cursor: pointer;
+            border: 2.5px solid var(--ink);
+            background: #fff; color: var(--ink);
+            transition: 0.15s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        #themeToggleBtn:hover { background: var(--ink); color: #fff; }
+
+        /* ============================================================
+           FLORAL THEME
+        ============================================================ */
+        body.theme-floral {
+            background-color: var(--pink-light);
+            background-image: url('https://www.transparenttextures.com/patterns/clean-gray-paper.png');
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--ink);
+            padding: 24px 20px 60px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Floral header */
+        .theme-floral .site-header { text-align: center; margin-bottom: 28px; }
+        .theme-floral .graffiti-header {
+            font-family: "Times New Roman", serif; font-size: 5.5rem;
+            color: var(--ink); text-shadow: 5px 5px 0 var(--pink);
+            transform: rotate(-2deg); display: inline-block; line-height: 1;
+        }
+        .theme-floral .daily h1 {
+            background: linear-gradient(90deg, #ff85c0, #ffbef0);
+            background-clip: text; -webkit-background-clip: text;
+            color: transparent; font-weight: 900;
+            font-family: 'UnifrakturMaguntia', serif; font-size: 3.5rem;
+        }
+        .theme-floral .sub-header {
+            font-family: 'Courier Prime', monospace;
+            letter-spacing: 3px; font-size: 0.85rem;
+            text-transform: uppercase; color: #999; margin-top: 4px;
+        }
+
+        /* Floral cards / layout */
+        .theme-floral .main-container {
+            display: flex; gap: 28px; max-width: 1200px; width: 100%;
+            justify-content: center; flex-wrap: wrap;
+        }
+        .theme-floral .card {
+            background: #fff; border: 3px solid var(--ink);
+            border-radius: 28px; padding: 24px;
+        }
+        .theme-floral .camera-section { flex: 1.2; min-width: 460px; }
+        .theme-floral .control-section { width: 390px; }
+
+        /* Floral video box */
+        .theme-floral .video-box {
+            position: relative; width: 100%; aspect-ratio: 1/1;
+            background: #000; border-radius: 18px; overflow: hidden;
+            border: 3px solid var(--ink);
+        }
+        .theme-floral #video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); transition: filter 0.25s; }
+        .theme-floral #overlay div { border-radius: 8px; }
+
+        /* Floral section labels */
+        .theme-floral .section-label {
+            font-weight: 800; font-size: 0.75rem; color: var(--pink);
+            letter-spacing: 1px; text-transform: uppercase;
+            margin-bottom: 10px; margin-top: 20px; display: block;
+        }
+        .theme-floral .ctrl-label {
+            font-weight: 800; font-size: 0.72rem; color: var(--pink);
+            letter-spacing: 1px; text-transform: uppercase;
+            margin-bottom: 9px; margin-top: 20px; display: block;
+        }
+        .theme-floral .ctrl-label:first-child { margin-top: 0; }
+
+        /* Floral filter row */
+        .theme-floral .filter-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .theme-floral .filter-btn {
+            flex: 1; min-width: 80px; padding: 8px 6px;
+            border: 2.5px solid #eee; border-radius: 16px;
+            background: #fff; cursor: pointer; text-align: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.7rem; font-weight: 700; transition: 0.15s; color: var(--ink);
+        }
+        .theme-floral .filter-thumb {
+            width: 100%; aspect-ratio: 1/1; border-radius: 10px;
+            overflow: hidden; margin-bottom: 6px; background: #ddd;
+        }
+        .theme-floral .filter-thumb canvas { width:100%; height:100%; display:block; }
+        .theme-floral .filter-btn.active {
+            border-color: var(--ink); background: var(--pink-soft);
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+
+        /* Floral frame grid */
+        .theme-floral .frame-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .theme-floral .frame-item {
+            border: 2px solid #eee; border-radius: 14px; padding: 14px 10px;
+            cursor: pointer; text-align: center; background: #fff; transition: 0.15s;
+        }
+        .theme-floral .frame-item.active {
+            border-color: var(--ink); background: var(--pink);
+            color: #fff; box-shadow: 4px 4px 0 var(--ink);
+        }
+        .theme-floral .frame-item .fi-name { font-weight: 900; font-size: 1rem; }
+        .theme-floral .frame-item .fi-desc { font-size: 0.63rem; opacity: 0.8; margin-top: 2px; }
+
+        /* Floral snap button */
+        .theme-floral .btn-snap {
+            width: 100%; padding: 18px;
+            background: var(--ink); color: #fff;
+            border: none; border-radius: 18px;
+            font-weight: 800; font-size: 1.1rem;
+            cursor: pointer; box-shadow: 5px 5px 0 var(--pink);
+            transition: 0.1s; margin-top: 20px;
+            font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 1px;
+        }
+        .theme-floral .btn-snap:active { transform: translate(3px,3px); box-shadow: none; }
+        .theme-floral .btn-snap:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .theme-floral .howto {
+            margin-top: 16px; padding: 14px;
+            background: var(--pink-light); border-radius: 14px;
+            font-size: 0.68rem; color: #888; line-height: 1.9;
+            font-family: 'Courier Prime', monospace;
+        }
+
+        /* Floral toggle button style */
+        .theme-floral #themeToggleBtn {
+            border-radius: 24px;
+            border-color: var(--pink);
+            background: #fff; color: var(--ink);
+            box-shadow: 3px 3px 0 var(--pink);
+        }
+        .theme-floral #themeToggleBtn:hover { background: var(--pink); color: #fff; }
+
+        /* ============================================================
+           NEWSPAPER THEME
+        ============================================================ */
+        body.theme-newspaper {
+            background: #2a2420;
+            font-family: 'Libre Baskerville', serif;
+            color: var(--paper-ink);
+            padding: 24px 20px 60px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+        }
+
+        .theme-newspaper #themeToggleBtn {
+            background: var(--paper-bg);
+            color: var(--paper-ink);
+            border-color: var(--paper-ink);
+            font-family: 'Special Elite', cursive;
+            box-shadow: 3px 3px 0 var(--paper-gold);
+        }
+        .theme-newspaper #themeToggleBtn:hover {
+            background: var(--paper-gold);
+            box-shadow: none; transform: translate(2px,2px);
+        }
+
+        /* Newspaper wrapper */
+        .newspaper-wrap {
+            background: var(--paper-bg);
+            background-image: url('https://www.transparenttextures.com/patterns/old-mathematics.png');
+            max-width: 1100px; width: 100%;
+            border: 2px solid var(--paper-ink);
+            box-shadow: 0 0 0 6px #2a2420, 0 0 0 8px var(--paper-ink), 20px 20px 60px rgba(0,0,0,0.8);
+            display: none;
+        }
+        .theme-newspaper .newspaper-wrap { display: block; }
+
+        /* Masthead */
+        .masthead { border-bottom: 4px double var(--paper-ink); padding: 18px 30px 12px; text-align: center; }
+        .masthead-top {
+            display: flex; justify-content: space-between; align-items: center;
+            font-family: 'Special Elite', cursive; font-size: 0.65rem;
+            letter-spacing: 1px; color: #3d3530;
+            border-bottom: 1px solid var(--paper-ink); padding-bottom: 6px; margin-bottom: 8px;
+        }
+        .masthead-tagline { font-family: 'Courier Prime', monospace; font-size: 0.58rem; font-style: italic; color: var(--paper-red); }
+        .masthead-title { font-family: 'UnifrakturMaguntia', serif; font-size: 5.5rem; line-height: 1; color: var(--paper-ink); letter-spacing: -2px; }
+        .masthead-rule { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+        .masthead-rule hr { flex: 1; border: none; border-top: 2px solid var(--paper-ink); }
+        .masthead-rule span { font-family: 'Special Elite', cursive; font-size: 0.6rem; letter-spacing: 2px; white-space: nowrap; color: #3d3530; }
+        .masthead-bottom {
+            display: flex; justify-content: space-between;
+            font-family: 'Courier Prime', monospace; font-size: 0.58rem;
+            letter-spacing: 1px; color: #3d3530;
+            border-top: 1px solid var(--paper-ink); padding-top: 6px; margin-top: 6px;
+        }
+
+        .headline-band {
+            background: var(--paper-ink); color: var(--paper-bg); text-align: center;
+            padding: 10px 30px; font-family: 'Playfair Display', serif;
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+        }
+
+        /* Paper body 3-col */
+        .paper-body { display: grid; grid-template-columns: 1fr 2.2fr 1fr; border-top: 2px solid var(--paper-ink); }
+        .pcol { padding: 20px; border-right: 1px solid var(--paper-ink); }
+        .pcol:last-child { border-right: none; }
+        .pcol-header {
+            font-family: 'Special Elite', cursive; font-size: 0.58rem;
+            letter-spacing: 2px; text-transform: uppercase; color: #3d3530;
+            border-bottom: 2px solid var(--paper-ink); padding-bottom: 4px; margin-bottom: 12px;
+        }
+
+        /* Left column */
+        .pcol-left p { font-family: 'Special Elite', cursive; font-size: 0.72rem; line-height: 1.7; color: #3d3530; margin-bottom: 10px; text-align: justify; }
+        .pullquote {
+            border-top: 2px solid var(--paper-ink); border-bottom: 2px solid var(--paper-ink);
+            padding: 10px 5px; margin: 14px 0;
+            font-family: 'Playfair Display', serif; font-style: italic;
+            font-size: 0.95rem; line-height: 1.4; text-align: center;
+        }
+        .sr-logo-box { text-align: center; margin: 14px 0; padding: 10px; border: 1px solid var(--paper-ink); background: rgba(255,255,255,0.4); }
+        .sr-logo-box svg { width: 80px; height: 80px; }
+        .sr-logo-caption { font-family: 'Courier Prime', monospace; font-size: 0.55rem; letter-spacing: 2px; color: #3d3530; margin-top: 4px; text-transform: uppercase; }
+
+        /* Newspaper filter live preview */
+        .np-filter-header { font-family: 'Special Elite', cursive; font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase; color: #3d3530; border-bottom: 2px solid var(--paper-ink); padding-bottom: 4px; margin: 14px 0 10px; }
+        .np-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+        .np-filter-card {
+            cursor: pointer; border: 2px solid #ccc; border-radius: 8px;
+            overflow: hidden; background: var(--paper-bg); transition: 0.15s;
+        }
+        .np-filter-card.active { border-color: var(--paper-ink); box-shadow: 3px 3px 0 var(--paper-ink); }
+        .np-filter-card canvas { width: 100%; display: block; aspect-ratio: 1/1; }
+        .np-filter-card .nf-label {
+            font-family: 'Special Elite', cursive; font-size: 0.58rem;
+            text-align: center; padding: 4px 2px; color: #3d3530;
+            background: rgba(245,240,232,0.9); letter-spacing: 0.5px;
+        }
+        .np-filter-card.active .nf-label { background: var(--paper-ink); color: var(--paper-bg); }
+
+        /* Center column */
+        .pcol-center { padding: 20px 22px; }
+        .np-main-headline { font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 900; line-height: 1.05; text-align: center; border-bottom: 3px double var(--paper-ink); padding-bottom: 12px; margin-bottom: 4px; }
+        .np-subhead { font-family: 'Special Elite', cursive; font-size: 0.68rem; letter-spacing: 2px; text-align: center; color: var(--paper-red); text-transform: uppercase; margin-bottom: 14px; margin-top: 8px; }
+        .np-video-wrap { position: relative; width: 100%; aspect-ratio: 1/1; border: 3px solid var(--paper-ink); overflow: hidden; background: #000; box-shadow: 4px 4px 0 var(--paper-ink); }
+        .np-video-wrap #video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); transition: filter 0.25s; }
+        .np-video-caption { font-family: 'Special Elite', cursive; font-size: 0.6rem; color: #3d3530; text-align: center; margin-top: 5px; font-style: italic; }
+        .np-snap-btn {
+            width: 100%; padding: 16px; margin-top: 14px;
+            background: var(--paper-ink); color: var(--paper-bg);
+            border: none; font-family: 'UnifrakturMaguntia', serif;
+            font-size: 1.8rem; letter-spacing: 2px; cursor: pointer;
+            box-shadow: 4px 4px 0 var(--paper-gold); transition: 0.1s;
+        }
+        .np-snap-btn:hover { background: var(--paper-red); }
+        .np-snap-btn:active { transform: translate(2px,2px); box-shadow: none; }
+        .np-snap-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* Right column */
+        .np-frame-list { display: flex; flex-direction: column; gap: 8px; }
+        .np-frame-item {
+            border: 1.5px solid var(--paper-ink); padding: 10px 12px;
+            cursor: pointer; background: transparent; transition: 0.15s;
+            display: flex; justify-content: space-between; align-items: center;
+            font-family: 'Special Elite', cursive;
+        }
+        .np-frame-item:hover { background: rgba(0,0,0,0.05); }
+        .np-frame-item.active { background: var(--paper-ink); color: var(--paper-bg); }
+        .np-frame-item .nf-name { font-size: 0.85rem; font-weight: 700; }
+        .np-frame-item .nf-desc { font-size: 0.6rem; opacity: 0.7; font-family: 'Courier Prime', monospace; }
+        .np-ad { border: 2px solid var(--paper-ink); padding: 12px; margin-top: 16px; text-align: center; background: rgba(255,255,255,0.3); }
+        .np-ad-title { font-family: 'UnifrakturMaguntia', serif; font-size: 1.4rem; color: var(--paper-red); }
+        .np-ad-copy { font-family: 'Special Elite', cursive; font-size: 0.6rem; line-height: 1.6; color: #3d3530; margin-top: 5px; }
+        .np-howto { margin-top: 14px; border: 1px solid var(--paper-ink); padding: 12px; }
+        .np-howto-body { font-family: 'Special Elite', cursive; font-size: 0.62rem; line-height: 1.8; color: #3d3530; }
+
+        /* Paper footer */
+        .paper-footer { border-top: 4px double var(--paper-ink); padding: 10px 30px; display: flex; justify-content: space-between; font-family: 'Courier Prime', monospace; font-size: 0.55rem; letter-spacing: 1px; color: #3d3530; }
+
+        /* shared overlay + countdown */
+        #overlay { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:5; display:grid; padding:12px; box-sizing:border-box; gap:8px; }
+        #overlay div { border: 1.5px dashed rgba(255,255,255,0.28); background: rgba(255,255,255,0.04); }
+        #countdown { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:9rem; color:#fff; font-weight:900; z-index:10; display:none; text-shadow:5px 5px 0 #000; }
+
+        /* ============================================================
+           RESULT AREA
+        ============================================================ */
+        .result-area { display:none; margin-top:50px; text-align:center; width:100%; max-width:950px; }
+        #canvas { max-width:95%; border:2px solid #ddd; box-shadow:20px 20px 0 rgba(0,0,0,0.07); }
+        .result-btns { display:flex; gap:16px; justify-content:center; margin-top:28px; flex-wrap:wrap; }
+        .btn-result { padding:16px 32px; border:none; border-radius:18px; font-weight:800; font-size:1rem; cursor:pointer; transition:0.1s; font-family:'Plus Jakarta Sans',sans-serif; }
+        .btn-result:active { transform:translate(2px,2px); }
+        .btn-save { background: var(--pink); color:#fff; box-shadow:5px 5px 0 var(--ink); }
+        .btn-new  { background:#f0f0f0; color:#666; box-shadow:5px 5px 0 #bbb; }
+        .theme-newspaper .btn-save { background: var(--paper-ink); color: var(--paper-bg); box-shadow: 5px 5px 0 var(--paper-gold); border-radius: 0; }
+        .theme-newspaper .btn-new  { background: var(--paper-bg); color: var(--paper-ink); border: 2px solid var(--paper-ink); border-radius: 0; box-shadow: 3px 3px 0 #999; }
+
+        @media (max-width: 750px) {
+            .paper-body { grid-template-columns: 1fr; }
+            .pcol { border-right: none; border-bottom: 1px solid var(--paper-ink); }
+            .masthead-title { font-size: 3.2rem; }
+            .theme-floral .camera-section { min-width: unset; width: 100%; }
+            .theme-floral .control-section { width: 100%; }
+        }
+    </style>
+</head>
+<body class="theme-floral">
+<div id="flash"></div>
+
+<!-- ===== THEME TOGGLE ===== -->
+<div id="themeToggleWrap">
+    <button id="themeToggleBtn">🗞️ Switch to Newspaper Mode</button>
+</div>
+
+<!-- ===================================================
+     FLORAL UI
+==================================================== -->
+<div id="floralUI">
+    <div class="site-header">
+        <div class="graffiti-header">Syifa</div>
+        <div class="daily"><h1>Our Daily Frames</h1></div>
+        <div class="sub-header">Made by Raja • 2026</div>
+    </div>
+
+    <div class="main-container">
+        <!-- CAMERA -->
+        <div class="card camera-section">
+            <div class="video-box">
+                <video id="video" autoplay playsinline></video>
+                <div id="overlay"></div>
+                <div id="countdown">3</div>
+            </div>
+            <span class="section-label">🎨 Vibe Filter — live preview</span>
+            <div class="filter-row" id="floralFilterRow"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="card control-section">
+            <span class="ctrl-label">Choose Grid Story</span>
+            <div class="frame-grid" id="floralFrameGrid">
+                <div class="frame-item active" data-frame="2x3" data-photos="6">
+                    <div class="fi-name">2 × 3</div><div class="fi-desc">6 Photos</div>
+                </div>
+                <div class="frame-item" data-frame="2x4" data-photos="8">
+                    <div class="fi-name">2 × 4</div><div class="fi-desc">8 Photos</div>
+                </div>
+                <div class="frame-item" data-frame="3x1" data-photos="3">
+                    <div class="fi-name">3 × 1</div><div class="fi-desc">3 Photos</div>
+                </div>
+                <div class="frame-item" data-frame="quad" data-photos="4">
+                    <div class="fi-name">Quad</div><div class="fi-desc">4 Grid</div>
+                </div>
+            </div>
+
+            <button class="btn-snap" id="floralSnapBtn">📸 START CAPTURING</button>
+
+            <div class="howto">
+                ① Pilih grid<br>
+                ② Coba filter live di preview<br>
+                ③ Tekan Start Capturing<br>
+                ④ Pose — countdown 3 detik tiap foto<br>
+                ⑤ Download hasilnya!
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================
+     NEWSPAPER UI
+==================================================== -->
+<div class="newspaper-wrap" id="newspaperUI">
+    <div class="masthead">
+        <div class="masthead-top">
+            <span id="npDate">EST. 2026</span>
+            <span class="masthead-tagline">"Capture the Moment. Keep it Forever."</span>
+            <span>VOL. I — NO. 1</span>
+        </div>
+        <div class="masthead-title">The SR Gazette</div>
+        <div class="masthead-rule"><hr><span>★ SYIFA & RAJA PHOTO EDITION ★</span><hr></div>
+        <div class="masthead-bottom">
+            <span>JAKARTA, INDONESIA</span>
+            <span>PHOTO BOOTH SPECIAL EDITION</span>
+            <span>PRICE: FREE — WITH LOVE</span>
+        </div>
+    </div>
+
+    <div class="headline-band">◆ EXCLUSIVE ◆ LIMITED FRAMES ◆ CAPTURE YOUR STORY ◆ MADE BY RAJA ◆</div>
+
+    <div class="paper-body">
+        <!-- LEFT -->
+        <div class="pcol pcol-left">
+            <div class="pcol-header">About This Edition</div>
+            <p>In a world of fleeting digital moments, The SR Gazette preserves what truly matters — the laughter, the glances, the ordinary seconds that become extraordinary memories.</p>
+            <div class="pullquote">"Every frame is a love letter written in light."</div>
+            <p>Select your grid, choose your filter, and let the shutter speak what words cannot.</p>
+
+            <div class="sr-logo-box">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <g fill="none" stroke="#1a1410" stroke-width="5" stroke-linecap="round">
+                        <path d="M 115 45 C 95 35,60 38,58 62 C 56 82,80 90,100 98 C 120 106,148 115,145 138 C 142 162,110 168,85 158 C 70 152,62 140,60 128" stroke-width="6"/>
+                        <path d="M 115 45 C 125 38,130 30,122 24 C 115 18,105 22,108 30" stroke-width="4"/>
+                        <path d="M 60 128 C 55 118,50 108,55 100 C 60 92,70 95,68 105 C 66 112,58 115,55 122 C 52 130,55 140,62 144" stroke-width="3.5"/>
+                    </g>
+                    <g fill="#1a1410">
+                        <rect x="110" y="40" width="10" height="130" rx="2"/>
+                        <path d="M 120 40 Q 168 40 168 75 Q 168 108 120 108 Z"/>
+                        <path d="M 122 52 Q 155 52 155 75 Q 155 97 122 97 Z" fill="#f4efe3"/>
+                        <path d="M 122 108 L 165 170 L 152 170 L 112 115 Z"/>
+                    </g>
+                    <path d="M 88 183 C 88 180,84 177,82 179 C 80 181,80 184,84 187 C 88 190,92 187,94 184 C 96 181,96 178,94 178 C 92 178,90 180,88 183 Z" fill="#8b1a1a"/>
+                </svg>
+                <div class="sr-logo-caption">Syifa & Raja — 2026</div>
+            </div>
+
+            <div class="np-filter-header">🎞 Vibe Filter — Live Preview</div>
+            <div class="np-filter-row" id="npFilterRow"></div>
+        </div>
+
+        <!-- CENTER -->
+        <div class="pcol pcol-center">
+            <div class="np-main-headline">Capture<br>Your Story</div>
+            <div class="np-subhead">★ Exclusive Photo Booth Edition ★</div>
+            <div class="np-video-wrap">
+                <video id="video" autoplay playsinline></video>
+                <div id="overlay"></div>
+                <div id="countdown">3</div>
+            </div>
+            <div class="np-video-caption">— Position yourself within the frame. The camera sees your best self. —</div>
+            <button class="np-snap-btn" id="npSnapBtn">✦ Start Capturing ✦</button>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="pcol">
+            <div class="pcol-header">Choose Your Grid</div>
+            <div class="np-frame-list" id="npFrameList">
+                <div class="np-frame-item active" data-frame="2x3" data-photos="6"><span class="nf-name">2 × 3</span><span class="nf-desc">6 photos</span></div>
+                <div class="np-frame-item" data-frame="2x4" data-photos="8"><span class="nf-name">2 × 4</span><span class="nf-desc">8 photos</span></div>
+                <div class="np-frame-item" data-frame="3x1" data-photos="3"><span class="nf-name">3 × 1</span><span class="nf-desc">3 photos</span></div>
+                <div class="np-frame-item" data-frame="quad" data-photos="4"><span class="nf-name">Quad</span><span class="nf-desc">4 grid</span></div>
+            </div>
+            <div class="np-ad">
+                <div class="np-ad-title">The SR</div>
+                <div class="np-ad-copy">Moments crafted with care.<br>Every shutter click, a memory made.<br><em>— Made with love by Raja —</em></div>
+            </div>
+            <div class="np-howto">
+                <div class="pcol-header" style="margin-bottom:8px;">How It Works</div>
+                <div class="np-howto-body">
+                    ① Select your grid format<br>
+                    ② Choose your vibe filter<br>
+                    ③ Press Start Capturing<br>
+                    ④ Pose for each shot<br>
+                    ⑤ Download your gazette!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="paper-footer">
+        <span>© THE SR GAZETTE</span><span>★</span>
+        <span>PRINTED WITH LOVE IN JAKARTA</span><span>★</span>
+        <span>MADE BY RAJA — 2026</span>
+    </div>
+</div>
+
+<!-- RESULT -->
+<div class="result-area" id="resultArea">
+    <canvas id="canvas"></canvas>
+    <div class="result-btns">
+        <button class="btn-result btn-save" onclick="downloadPhoto()">💾 Save to Gallery</button>
+        <button class="btn-result btn-new" onclick="resetSession()">🔄 New Session</button>
+    </div>
+</div>
+
+<script>
+// ================================================================
+// STATE
+// ================================================================
+let currentTheme  = 'floral';   // 'floral' | 'newspaper'
+let currentFrame  = '2x3';
+let photoCount    = 6;
+let currentFilter = 'none';
+let captures      = [];
+let thumbCtxMap   = {};         // shared thumb canvases for live preview
+let stream        = null;
+
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+
+const FILTERS = [
+    { id: 'none',      label: '🌷 Natural',  css: 'none' },
+    { id: 'f-soft',    label: '🌸 Soft Pink', css: 'brightness(1.1) saturate(0.85) hue-rotate(-10deg)' },
+    { id: 'f-vintage', label: '📜 Vintage',   css: 'sepia(0.55) contrast(1.1) brightness(0.95)' },
+    { id: 'f-bw',      label: '🖤 Noir',      css: 'grayscale(1) contrast(1.2) brightness(1.05)' },
+];
+
+// active video element (changes when theme switches)
+function getVideo()   { return document.querySelector('.active-ui video'); }
+function getOverlay() { return document.querySelector('.active-ui #overlay'); }
+function getCountdown() { return document.querySelector('.active-ui #countdown'); }
+function getSnapBtn() { return currentTheme === 'floral' ? document.getElementById('floralSnapBtn') : document.getElementById('npSnapBtn'); }
+
+// ================================================================
+// CAMERA  — attach stream to current video element
+// ================================================================
+async function startCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video:{ width:1200,height:1200,facingMode:'user' }});
+        attachStream();
+    } catch(e) { alert('Allow camera permission dulu ya bree!'); }
+}
+
+function attachStream() {
+    const vid = getVideo();
+    if (vid && stream) {
+        vid.srcObject = stream;
+        vid.onloadedmetadata = () => { buildFilterPreviews(); animateThumbs(); };
+    }
+}
+
+// ================================================================
+// THEME TOGGLE
+// ================================================================
+document.getElementById('themeToggleBtn').addEventListener('click', () => {
+    currentTheme = currentTheme === 'floral' ? 'newspaper' : 'floral';
+    applyTheme();
+});
+
+function applyTheme() {
+    const body   = document.body;
+    const floralUI = document.getElementById('floralUI');
+    const npUI     = document.getElementById('newspaperUI');
+    const btn      = document.getElementById('themeToggleBtn');
+    const resultArea = document.getElementById('resultArea');
+
+    if (currentTheme === 'newspaper') {
+        body.className = 'theme-newspaper';
+        floralUI.classList.remove('active-ui');
+        floralUI.style.display = 'none';
+        npUI.classList.add('active-ui');
+        // newspaper-wrap visibility handled by CSS
+        btn.textContent = '🌸 Switch to Floral Mode';
+        // set date
+        document.getElementById('npDate').textContent =
+            new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+    } else {
+        body.className = 'theme-floral';
+        npUI.classList.remove('active-ui');
+        floralUI.classList.add('active-ui');
+        floralUI.style.display = '';
+        btn.textContent = '🗞️ Switch to Newspaper Mode';
+    }
+
+    // hide old result on switch
+    resultArea.style.display = 'none';
+
+    // re-attach stream + rebuild previews
+    setTimeout(() => {
+        attachStream();
+        syncOverlay();
+        syncFrameSelectors();
+    }, 50);
+}
+
+// ================================================================
+// FILTER PREVIEWS — build for both UIs
+// ================================================================
+function buildFilterPreviews() {
+    buildFloralPreviews();
+    buildNpPreviews();
+}
+
+function buildFloralPreviews() {
+    const row = document.getElementById('floralFilterRow');
+    row.innerHTML = '';
+    thumbCtxMap = {};
+    FILTERS.forEach(f => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn' + (f.id === currentFilter ? ' active' : '');
+        btn.dataset.filter = f.id;
+
+        const thumbDiv = document.createElement('div'); thumbDiv.className = 'filter-thumb';
+        const c = document.createElement('canvas'); c.width=120; c.height=120;
+        thumbDiv.appendChild(c);
+        thumbCtxMap[f.id] = { c, css: f.css };
+
+        const lbl = document.createElement('div'); lbl.textContent = f.label;
+        btn.appendChild(thumbDiv); btn.appendChild(lbl);
+
+        btn.addEventListener('click', () => {
+            currentFilter = f.id;
+            applyVideoFilter();
+            document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            syncNpFilterActive();
+        });
+        row.appendChild(btn);
+    });
+}
+
+function buildNpPreviews() {
+    const row = document.getElementById('npFilterRow');
+    row.innerHTML = '';
+    FILTERS.forEach(f => {
+        const card = document.createElement('div');
+        card.className = 'np-filter-card' + (f.id === currentFilter ? ' active' : '');
+        card.dataset.filter = f.id;
+
+        // reuse same canvas from thumbCtxMap if available, else create
+        let c;
+        if (thumbCtxMap[f.id]) {
+            c = thumbCtxMap[f.id].c.cloneNode();
+            c.width = 120; c.height = 120;
+            // replace with reference
+            thumbCtxMap[f.id + '_np'] = { c, css: f.css };
+        } else {
+            c = document.createElement('canvas'); c.width=120; c.height=120;
+            thumbCtxMap[f.id] = { c, css: f.css };
+        }
+
+        const lbl = document.createElement('div'); lbl.className = 'nf-label'; lbl.textContent = f.label;
+        card.appendChild(c); card.appendChild(lbl);
+
+        card.addEventListener('click', () => {
+            currentFilter = f.id;
+            applyVideoFilter();
+            document.querySelectorAll('.np-filter-card').forEach(c=>c.classList.remove('active'));
+            card.classList.add('active');
+            syncFloralFilterActive();
+        });
+        row.appendChild(card);
+    });
+}
+
+function syncFloralFilterActive() {
+    document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === currentFilter);
+    });
+}
+function syncNpFilterActive() {
+    document.querySelectorAll('.np-filter-card').forEach(c => {
+        c.classList.toggle('active', c.dataset.filter === currentFilter);
+    });
+}
+
+function applyVideoFilter() {
+    const filterDef = FILTERS.find(f=>f.id===currentFilter);
+    const css = filterDef ? filterDef.css : 'none';
+    document.querySelectorAll('video').forEach(v => {
+        v.style.filter = css === 'none' ? '' : css;
+    });
+}
+
+// ================================================================
+// ANIMATE THUMBS — draw from video each frame
+// ================================================================
+function animateThumbs() {
+    const vid = getVideo() || document.querySelector('video');
+    if (vid && vid.readyState >= 2) {
+        Object.values(thumbCtxMap).forEach(({ c, css }) => {
+            const tc = c.getContext('2d');
+            tc.save();
+            if (css !== 'none') tc.filter = css;
+            tc.translate(120,0); tc.scale(-1,1);
+            tc.drawImage(vid,0,0,120,120);
+            tc.restore();
+        });
+    }
+    requestAnimationFrame(animateThumbs);
+}
+
+// ================================================================
+// OVERLAY
+// ================================================================
+const FRAME_MAP = {
+    '2x3': { cols:'1fr 1fr',      rows:'repeat(3,1fr)', n:6 },
+    '2x4': { cols:'1fr 1fr',      rows:'repeat(4,1fr)', n:8 },
+    '3x1': { cols:'1fr',          rows:'repeat(3,1fr)', n:3 },
+    'quad':{ cols:'1fr 1fr',      rows:'1fr 1fr',       n:4 },
+};
+
+function syncOverlay() {
+    document.querySelectorAll('#overlay').forEach(ov => {
+        ov.innerHTML = '';
+        const cf = FRAME_MAP[currentFrame];
+        ov.style.gridTemplateColumns = cf.cols;
+        ov.style.gridTemplateRows    = cf.rows;
+        for (let i=0; i<cf.n; i++) ov.innerHTML += '<div></div>';
+    });
+}
+syncOverlay();
+
+// ================================================================
+// FRAME SELECTORS — keep both UIs in sync
+// ================================================================
+function syncFrameSelectors() {
+    document.querySelectorAll('.frame-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.frame === currentFrame);
+    });
+    document.querySelectorAll('.np-frame-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.frame === currentFrame);
+    });
+}
+
+document.querySelectorAll('.frame-item').forEach(el => {
+    el.addEventListener('click', () => {
+        currentFrame = el.dataset.frame;
+        photoCount   = parseInt(el.dataset.photos);
+        syncFrameSelectors();
+        syncOverlay();
+    });
+});
+
+document.querySelectorAll('.np-frame-item').forEach(el => {
+    el.addEventListener('click', () => {
+        currentFrame = el.dataset.frame;
+        photoCount   = parseInt(el.dataset.photos);
+        syncFrameSelectors();
+        syncOverlay();
+    });
+});
+
+// ================================================================
+// CAPTURE FLOW
+// ================================================================
+async function doCapture() {
+    captures = [];
+    const btn = getSnapBtn();
+    if (btn) btn.disabled = true;
+    document.querySelectorAll('#overlay').forEach(o=>o.style.display='none');
+
+    for (let i=0; i<photoCount; i++) {
+        await runCountdown(3);
+        doFlash();
+        takePhoto();
+    }
+
+    renderFinal();
+    if (btn) btn.disabled = false;
+    document.querySelectorAll('#overlay').forEach(o=>o.style.display='grid');
+}
+
+document.getElementById('floralSnapBtn').addEventListener('click', doCapture);
+document.getElementById('npSnapBtn').addEventListener('click', doCapture);
+
+function runCountdown(s) {
+    return new Promise(res => {
+        let c = s;
+        const el = getCountdown() || document.querySelector('#countdown');
+        el.style.display='block'; el.innerText=c;
+        const t = setInterval(()=>{
+            c--;
+            if(c<=0){ clearInterval(t); el.style.display='none'; res(); }
+            else el.innerText=c;
+        },1000);
+    });
+}
+
+function doFlash() {
+    const f=document.getElementById('flash');
+    f.style.opacity=1; setTimeout(()=>f.style.opacity=0,110);
+}
+
+function takePhoto() {
+    const vid = getVideo() || document.querySelector('video');
+    const tmp = document.createElement('canvas');
+    tmp.width=800; tmp.height=800;
+    const t=tmp.getContext('2d');
+    const filterDef=FILTERS.find(f=>f.id===currentFilter);
+    if(filterDef && filterDef.css!=='none') t.filter=filterDef.css;
+    t.translate(800,0); t.scale(-1,1);
+    t.drawImage(vid,0,0,800,800);
+    captures.push(tmp);
+}
+
+// ================================================================
+// RENDER DISPATCH
+// ================================================================
+function renderFinal() {
+    if (currentTheme==='newspaper') renderNewspaper();
+    else renderFloral();
+    const ra=document.getElementById('resultArea');
+    ra.style.display='block';
+    window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+// ================================================================
+// RENDER — FLORAL
+// ================================================================
+function renderFloral() {
+    const PHOTO=320, GX=370, GY=370, PX=55;
+    const W=800;
+    const H = currentFrame==='2x4'?1650 : currentFrame==='2x3'?1300 : currentFrame==='3x1'?1150 : 1000;
+    canvas.width=W; canvas.height=H;
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+
+    ctx.fillStyle='#000'; ctx.textAlign='center';
+    ctx.font="900 68px 'Playfair Display',Georgia,serif";
+    ctx.fillText('The Persona.',W/2,110);
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(50,140); ctx.lineTo(750,140); ctx.stroke();
+    ctx.font="bold 15px 'Courier Prime',monospace";
+    ctx.fillText("SYIFA'S BLOOMING EDITION  •  VOL. 2024",W/2,165);
+    ctx.beginPath(); ctx.moveTo(50,185); ctx.lineTo(750,185); ctx.stroke();
+
+    const startY=220;
+    captures.forEach((img,i)=>{
+        let x,y,size;
+        if(currentFrame==='3x1'){
+            x=200; y=startY+i*360; size=400;
+        } else if(currentFrame==='quad'){
+            x=(i%2)*GY+PX; y=Math.floor(i/2)*GY+startY; size=PHOTO;
+        } else {
+            x=(i%2)*GX+PX; y=Math.floor(i/2)*GY+startY; size=PHOTO;
+        }
+        ctx.drawImage(img,0,0,800,800,x,y,size,size);
+        drawFlowerFrame(x,y,size);
+    });
+
+    ctx.fillStyle='#000';
+    ctx.font="italic 22px 'Playfair Display',Georgia,serif";
+    ctx.textAlign='center';
+    ctx.fillText('Always blooming, just like you.',W/2,H-40);
+}
+
+function drawFlowerFrame(x,y,size){
+    ctx.save();
+    ctx.strokeStyle='#ff85c0'; ctx.lineWidth=2;
+    ctx.strokeRect(x-5,y-5,size+10,size+10);
+    [[x-5,y-5],[x+size+5,y-5],[x-5,y+size+5],[x+size+5,y+size+5]].forEach(pos=>{
+        ctx.fillStyle='#ff85c0';
+        for(let i=0;i<5;i++){
+            const a=(i*2*Math.PI)/5;
+            ctx.beginPath(); ctx.arc(pos[0]+Math.cos(a)*6,pos[1]+Math.sin(a)*6,4,0,Math.PI*2); ctx.fill();
+        }
+        ctx.fillStyle='#fff';
+        ctx.beginPath(); ctx.arc(pos[0],pos[1],3,0,Math.PI*2); ctx.fill();
+    });
+    ctx.restore();
+}
+
+// ================================================================
+// RENDER — NEWSPAPER
+// ================================================================
+function renderNewspaper(){
+    const gridCfg={
+        '2x3':{COLS:2,ROWS:3},'2x4':{COLS:2,ROWS:4},
+        '3x1':{COLS:1,ROWS:3},'quad':{COLS:2,ROWS:2}
+    };
+    const {COLS,ROWS}=gridCfg[currentFrame];
+    const PW=880,PAD=38,GAP=16;
+    const photoW=Math.floor((PW-PAD*2-GAP*(COLS-1))/COLS);
+    const photoH=photoW;
+    const HEADER_H=218,BAND_H=38,photosH=photoH*ROWS+GAP*(ROWS-1),FOOTER_H=72;
+    const TH=HEADER_H+BAND_H+photosH+FOOTER_H+40;
+    canvas.width=PW; canvas.height=TH;
+    const C=ctx;
+
+    C.fillStyle='#f4efe3'; C.fillRect(0,0,PW,TH);
+    C.strokeStyle='rgba(0,0,0,0.035)'; C.lineWidth=1;
+    for(let yy=0;yy<TH;yy+=26){C.beginPath();C.moveTo(0,yy);C.lineTo(PW,yy);C.stroke();}
+
+    C.strokeStyle='#1a1410'; C.lineWidth=5;
+    C.strokeRect(10,10,PW-20,TH-20);
+    C.lineWidth=1.5; C.strokeRect(16,16,PW-32,TH-32);
+
+    let Y=26;
+    C.fillStyle='#1a1410'; C.font='500 11px "Courier New",monospace';
+    C.textAlign='left';
+    C.fillText(new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase(),28,Y+13);
+    C.textAlign='right'; C.fillText('VOL. I — EST. 2026',PW-28,Y+13);
+    Y+=22;
+
+    C.lineWidth=1; C.strokeStyle='#1a1410';
+    C.beginPath(); C.moveTo(26,Y); C.lineTo(PW-26,Y); C.stroke(); Y+=14;
+
+    C.textAlign='center'; C.fillStyle='#c9a96e';
+    C.font='italic bold 18px Georgia,serif';
+    C.fillText('✦  S · R  ✦',PW/2,Y+14); Y+=26;
+
+    C.fillStyle='#1a1410'; C.font='bold 78px Georgia,serif'; C.textAlign='center';
+    C.fillText('The SR Gazette',PW/2,Y+68); Y+=80;
+
+    C.lineWidth=4; C.strokeStyle='#1a1410';
+    C.beginPath(); C.moveTo(26,Y); C.lineTo(PW-26,Y); C.stroke();
+    C.lineWidth=1; C.beginPath(); C.moveTo(26,Y+5); C.lineTo(PW-26,Y+5); C.stroke(); Y+=14;
+
+    C.font='italic 13px Georgia,serif'; C.fillStyle='#8b1a1a'; C.textAlign='center';
+    C.fillText('"Capture the Moment. Keep it Forever."',PW/2,Y+13); Y+=24;
+
+    C.lineWidth=1; C.strokeStyle='#1a1410';
+    C.beginPath(); C.moveTo(26,Y); C.lineTo(PW-26,Y); C.stroke(); Y+=6;
+
+    C.fillStyle='#1a1410'; C.fillRect(22,Y,PW-44,36);
+    C.fillStyle='#f4efe3'; C.font='bold 10.5px "Courier New",monospace'; C.textAlign='center';
+    C.fillText('◆  EXCLUSIVE PHOTO EDITION — SYIFA & RAJA — JAKARTA 2026  ◆',PW/2,Y+23); Y+=44;
+
+    const photoStartY=Y;
+    captures.forEach((img,i)=>{
+        const col=i%COLS, row=Math.floor(i/COLS);
+        const px=PAD+col*(photoW+GAP), py=photoStartY+row*(photoH+GAP);
+        C.drawImage(img,0,0,800,800,px,py,photoW,photoH);
+        C.strokeStyle='#1a1410'; C.lineWidth=2.5; C.strokeRect(px,py,photoW,photoH);
+        C.strokeStyle='rgba(26,20,16,0.18)'; C.lineWidth=1; C.strokeRect(px+5,py+5,photoW-10,photoH-10);
+        drawSRMark(C,px+photoW-58,py+photoH-58,50);
+        C.fillStyle='rgba(26,20,16,0.45)'; C.font='500 9px "Courier New",monospace'; C.textAlign='left';
+        C.fillText('FIG.'+(i+1),px+8,py+photoH-8);
+    });
+
+    Y=photoStartY+photoH*ROWS+GAP*(ROWS-1)+22;
+    C.lineWidth=4; C.strokeStyle='#1a1410';
+    C.beginPath(); C.moveTo(26,Y); C.lineTo(PW-26,Y); C.stroke();
+    C.lineWidth=1; C.beginPath(); C.moveTo(26,Y+5); C.lineTo(PW-26,Y+5); C.stroke(); Y+=18;
+
+    C.fillStyle='#1a1410'; C.font='500 10px "Courier New",monospace';
+    C.textAlign='left';   C.fillText('© THE SR GAZETTE',28,Y+12);
+    C.textAlign='center'; C.fillText('Always blooming, just like you  ♥',PW/2,Y+12);
+    C.textAlign='right';  C.fillText('MADE BY RAJA — 2026',PW-28,Y+12); Y+=26;
+    C.textAlign='center'; C.fillStyle='#c9a96e'; C.font='14px Georgia,serif';
+    C.fillText('— ✦ —',PW/2,Y+10);
+}
+
+function drawSRMark(C,x,y,size){
+    C.save(); C.globalAlpha=0.2;
+    const s=size/50; C.translate(x,y); C.scale(s,s);
+    C.strokeStyle='#1a1410'; C.fillStyle='#1a1410';
+    C.lineWidth=5.5; C.lineCap='round';
+    C.beginPath(); C.moveTo(28,6); C.bezierCurveTo(14,2,5,11,8,20); C.bezierCurveTo(11,29,27,30,27,38); C.bezierCurveTo(27,46,14,48,7,43); C.stroke();
+    C.lineWidth=3; C.beginPath(); C.moveTo(28,6); C.bezierCurveTo(36,2,39,11,31,14); C.stroke();
+    C.beginPath(); C.moveTo(7,43); C.bezierCurveTo(2,37,2,30,9,32); C.stroke();
+    C.fillRect(28,4,5,44);
+    C.beginPath(); C.moveTo(33,4); C.quadraticCurveTo(50,4,50,21); C.quadraticCurveTo(50,36,33,36); C.closePath(); C.fill();
+    C.globalCompositeOperation='destination-out';
+    C.beginPath(); C.moveTo(34,11); C.quadraticCurveTo(43,11,43,21); C.quadraticCurveTo(43,30,34,30); C.closePath(); C.fill();
+    C.globalCompositeOperation='source-over';
+    C.fillStyle='#1a1410'; C.globalAlpha=0.2;
+    C.beginPath(); C.moveTo(33,36); C.lineTo(50,48); C.lineTo(46,48); C.lineTo(30,38); C.closePath(); C.fill();
+    C.restore();
+}
+
+// ================================================================
+// DOWNLOAD / RESET
+// ================================================================
+function downloadPhoto(){
+    const link=document.createElement('a');
+    link.download=currentTheme==='newspaper'?'the-sr-gazette.png':'syifa-floral-booth.png';
+    link.href=canvas.toDataURL('image/png'); link.click();
+}
+
+function resetSession(){
+    document.getElementById('resultArea').style.display='none';
+    captures=[];
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ================================================================
+// INIT
+// ================================================================
+// Mark floral as active-ui initially
+document.getElementById('floralUI').classList.add('active-ui');
+
+startCamera().then(() => {
+    buildFilterPreviews();
+});
+</script>
+</body>
+</html>
